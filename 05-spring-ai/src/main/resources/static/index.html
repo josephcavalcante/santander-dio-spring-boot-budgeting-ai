@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budgeting AI Assistant</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f4f9; color: #333; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        h1 { color: #2c3e50; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #2980b9; }
+        #audioPlayer { margin-top: 20px; width: 100%; display: none; }
+        .loading { display: none; margin-top: 15px; color: #7f8c8d; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Assistente Financeiro AI</h1>
+        <p>Envie um áudio com o seu comando (ex: "Quanto eu gastei com farmácia?" ou "Gastei 50 reais no mercado")</p>
+        
+        <input type="file" id="audioFile" accept="audio/*">
+        <br>
+        <button onclick="sendAudio()">Enviar para IA</button>
+
+        <p class="loading" id="loadingText">Processando IA... (isso pode levar alguns segundos)</p>
+
+        <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <script>
+        async function sendAudio() {
+            const fileInput = document.getElementById('audioFile');
+            const loadingText = document.getElementById('loadingText');
+            const audioPlayer = document.getElementById('audioPlayer');
+
+            if (!fileInput.files[0]) {
+                alert("Por favor, selecione um arquivo de áudio primeiro.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            loadingText.style.display = 'block';
+            audioPlayer.style.display = 'none';
+
+            try {
+                const response = await fetch('/transactions/ai', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const audioUrl = URL.createObjectURL(blob);
+                    audioPlayer.src = audioUrl;
+                    audioPlayer.style.display = 'block';
+                    audioPlayer.play();
+                } else {
+                    alert('Erro ao processar o áudio com a IA.');
+                }
+            } catch (error) {
+                alert('Erro de conexão.');
+                console.error(error);
+            } finally {
+                loadingText.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
